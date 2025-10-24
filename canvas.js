@@ -1,14 +1,15 @@
 /* Globals */
 
-var canvas = document.getElementById("bgCanvas");
-var context = canvas.getContext("2d");
+var canvas = document.createElement("canvas");
+var context = null;
+const prefix = "/common/gadgets/toasters/";
 
-var objectCount = 20;
+var objectCount = 21;
 
 class FlyingObject {
     constructor(x, speed) {
         this.x = x;
-        this.y = getRandomInt(-5, -window.innerHeight) + getRandomInt(-100, 100);
+        this.y = getRandomInt(-5, -window.innerHeight) + getRandomInt(-100, 0);
         this.speed = speed;
         this.spritesheet = [];
         this.index = 0;
@@ -26,7 +27,7 @@ class FlyingObject {
         }
     }
     reset() {
-        this.y = getRandomInt(-5, -window.innerHeight) + getRandomInt(-100, 100);
+        this.y = getRandomInt(-5, -window.innerHeight) + getRandomInt(-100, 0);
         this.x = getRandomInt(0, window.innerWidth * 2) + getRandomInt(-100, 100);
     }
     draw(context) {
@@ -44,7 +45,7 @@ class Toaster extends FlyingObject {
 
         for (let i = 0; i < 12; i++) {
             this.spritesheet.push(new Image());
-            this.spritesheet[i].src = "img/toaster/img" + i.toString().padStart(3, 0) + ".png"
+            this.spritesheet[i].src = prefix + "img/toaster/img" + i.toString().padStart(3, 0) + ".png"
         }
     }
 }
@@ -53,7 +54,7 @@ class Bread extends FlyingObject {
     constructor(x, speed) {
         super(x, speed);
         this.spritesheet.push(new Image());
-        this.spritesheet[0].src = "img/bread/bread.png";
+        this.spritesheet[0].src = prefix + "img/bread/bread.png";
     }
 }
 
@@ -64,7 +65,9 @@ function getRandomInt(min, max) {
 }
 
 function setup() {
-    canvas.width = window.innerWidth;
+    var body = document.getElementsByTagName("body")[0];
+    
+    canvas.width = (window.innerWidth * 1.05);
     canvas.height = window.innerHeight;
     
     canvas.style.zIndex = -1;
@@ -72,15 +75,21 @@ function setup() {
     canvas.style.top = 0;
     canvas.style.left = 0;
     canvas.style.backgroundColor = "#000000";
+    canvas.style.display = "none";
+    canvas.id = "bgCanvas";
+
+    context = canvas.getContext("2d");
+
+    body.insertBefore(canvas, body.childNodes[0]);
 }
 setup();
 
 var circus = [];
 for (let i = 0; i < objectCount; i++) {
-    circus.push(new Bread(getRandomInt(0, window.innerWidth * 2) + getRandomInt(-100, 100), 0.5));
+    circus.push(new Bread(getRandomInt(0, window.innerWidth * 2) + getRandomInt(-100, 100), .5));
 }
-for (let i = 0; i < Math.ceil(objectCount * 0.75); i++) {
-    circus.push(new Toaster(getRandomInt(0, window.innerWidth * 2) + getRandomInt(-100, 100), 1));
+for (let i = 0; i < Math.ceil(objectCount * .75); i++) {
+    circus.push(new Toaster(getRandomInt(0, window.innerWidth * 2) + getRandomInt(-100, 100), 1 + Math.random()));
 }
 
 function callback() {
